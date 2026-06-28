@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>世界杯预测局</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #152022;
+      --muted: #687476;
+      --line: #d8e0df;
+      --paper: #f7f4ed;
+      --panel: #ffffff;
+      --accent: #006d5b;
+      --accent-2: #c6352a;
+      --gold: #c79417;
+      --blue: #245a9b;
+      --shadow: 0 18px 48px rgba(15, 35, 38, 0.12);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(0, 109, 91, 0.13), transparent 36%),
+        linear-gradient(315deg, rgba(198, 53, 42, 0.12), transparent 40%),
+        var(--paper);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      min-height: 40px;
+      padding: 0 14px;
+      cursor: pointer;
+      background: var(--ink);
+      color: #fff;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(21, 32, 34, 0.16);
+    }
+
+    button.secondary {
+      background: #e9eeee;
+      color: var(--ink);
+    }
+
+    button.ghost {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--line);
+    }
+
+    button.danger {
+      background: var(--accent-2);
+    }
+
+    button:disabled,
+    input:disabled {
+      cursor: not-allowed;
+      opacity: 0.58;
+      transform: none;
+      box-shadow: none;
+    }
+
+    button.icon {
+      width: 40px;
+      min-width: 40px;
+      padding: 0;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      min-height: 40px;
+      padding: 8px 10px;
+      color: var(--ink);
+    }
+
+    input[type="number"] {
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app {
+      width: min(1180px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 22px 0 42px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      padding: 18px 0 24px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 5vw, 4.3rem);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin-top: 12px;
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.55;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid rgba(216, 224, 223, 0.9);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+    }
+
+    .stat strong {
+      font-size: 1.55rem;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px;
+      margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .tab {
+      background: transparent;
+      color: var(--muted);
+      box-shadow: none;
+      white-space: nowrap;
+    }
+
+    .tab:hover {
+      box-shadow: none;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    section {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head h2 {
+      font-size: 1.05rem;
+    }
+
+    .section-body {
+      padding: 16px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .players-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 8px;
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    td strong {
+      font-weight: 750;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .score-inputs {
+      display: grid;
+      grid-template-columns: 54px 16px 54px;
+      gap: 4px;
+      align-items: center;
+      max-width: 128px;
+    }
+
+    .dash {
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      border-radius: 999px;
+      padding: 0 9px;
+      background: #eef4f3;
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .tag.locked {
+      background: #f7e7e5;
+      color: var(--accent-2);
+    }
+
+    .tag.done {
+      background: #f4edda;
+      color: #7b570b;
+    }
+
+    .sync-panel {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) auto;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: end;
+    }
+
+    .leaderboard {
+      display: grid;
+      gap: 8px;
+    }
+
+    .rank-card {
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fff;
+    }
+
+    .rank {
+      width: 34px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: #eef4f3;
+      color: var(--accent);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rank-card:first-child .rank {
+      background: var(--gold);
+      color: #fff;
+    }
+
+    .rank-card strong {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    .rank-card small {
+      color: var(--muted);
+    }
+
+    .points {
+      font-size: 1.3rem;
+      font-weight: 850;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .player-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      display: grid;
+      grid-template-columns: minmax(120px, 1fr) 28px;
+      gap: 6px;
+      align-items: center;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--line);
+      padding: 6px 8px 6px 10px;
+      width: min(100%, 260px);
+    }
+
+    .pill input {
+      min-height: 28px;
+      border: 0;
+      padding: 0 4px;
+      background: transparent;
+    }
+
+    .pill button {
+      min-height: 28px;
+      width: 28px;
+      min-width: 28px;
+      padding: 0;
+      border-radius: 999px;
+      background: #edf1f1;
+      color: var(--muted);
+      box-shadow: none;
+    }
+
+    .team {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 750;
+    }
+
+    .flag {
+      font-size: 1.1em;
+      line-height: 1;
+    }
+
+    .settings {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .note {
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.9rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      border-radius: 8px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 10;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -6px);
+    }
+
+    @media (max-width: 920px) {
+      header,
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        justify-content: flex-start;
+      }
+
+      .stats,
+      .settings,
+      .form-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .form-row button {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100vw - 18px, 1180px);
+        padding-top: 10px;
+      }
+
+      h1 {
+        font-size: 2.25rem;
+      }
+
+      .stats,
+      .settings,
+      .form-row,
+      .players-row {
+        grid-template-columns: 1fr;
+      }
+
+      .section-head {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>世界杯预测局</h1>
+        <p class="subtitle">朋友各自预测比分，比赛结束填入真实比分，排行榜自动更新。默认规则：猜中精确比分 5 分，猜中胜平负 2 分，猜中净胜球额外 1 分。</p>
+      </div>
+      <div class="toolbar">
+        <button id="shareBtn" title="复制当前文件地址">分享</button>
+        <button class="secondary" id="syncResultsBtn" title="从配置的 JSON 源同步赛果">同步赛果</button>
+        <button class="secondary" id="exportBtn" title="导出全部数据">导出</button>
+        <button class="secondary" id="importBtn" title="导入之前导出的 JSON">导入</button>
+        <button class="ghost" id="resetBtn" title="清空并恢复示例">重置</button>
+        <input class="hidden" type="file" id="importFile" accept="application/json">
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><span>玩家</span><strong id="statPlayers">0</strong></div>
+      <div class="stat"><span>比赛</span><strong id="statMatches">0</strong></div>
+      <div class="stat"><span>已结算</span><strong id="statDone">0</strong></div>
+      <div class="stat"><span>最高分</span><strong id="statTop">0</strong></div>
+    </div>
+
+    <nav class="tabs" aria-label="主视图">
+      <button class="tab active" data-view="predictions">填预测</button>
+      <button class="tab" data-view="results">录赛果</button>
+      <button class="tab" data-view="matches">赛程</button>
+      <button class="tab" data-view="rules">规则</button>
+    </nav>
+
+    <main class="layout">
+      <section>
+        <div class="section-head">
+          <h2 id="viewTitle">填预测</h2>
+          <select id="activePlayer" aria-label="选择玩家"></select>
+        </div>
+        <div class="section-body">
+          <div id="predictionsView"></div>
+          <div id="resultsView" class="hidden"></div>
+          <div id="matchesView" class="hidden"></div>
+          <div id="rulesView" class="hidden"></div>
+        </div>
+      </section>
+
+      <aside>
+        <section>
+          <div class="section-head">
+            <h2>排行榜</h2>
+            <span class="tag" id="leaderStatus">实时</span>
+          </div>
+          <div class="section-body">
+            <div class="leaderboard" id="leaderboard"></div>
+          </div>
+        </section>
+
+        <section style="margin-top:14px">
+          <div class="section-head">
+            <h2>朋友</h2>
+          </div>
+          <div class="section-body">
+            <div class="players-row">
+              <input id="playerName" placeholder="输入名字">
+              <button id="addPlayerBtn">添加</button>
+            </div>
+            <div class="player-list" id="playerList"></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "worldCupPredictor.v1";
+    const KNOCKOUT_MATCHES = [
+      { id: "m73", stage: "32 强", date: "2026-06-28", kickoff: "2026-06-28T19:00:00Z", venue: "Los Angeles Stadium", home: "South Africa", away: "Canada", homeScore: null, awayScore: null },
+      { id: "m74", stage: "32 强", date: "2026-06-29", kickoff: "2026-06-29T17:00:00Z", venue: "Houston Stadium", home: "Brazil", away: "Japan", homeScore: null, awayScore: null },
+      { id: "m75", stage: "32 强", date: "2026-06-29", kickoff: "2026-06-29T20:30:00Z", venue: "Boston Stadium", home: "Germany", away: "Paraguay", homeScore: null, awayScore: null },
+      { id: "m76", stage: "32 强", date: "2026-06-29", kickoff: "2026-06-30T01:00:00Z", venue: "Monterrey Stadium", home: "Netherlands", away: "Morocco", homeScore: null, awayScore: null },
+      { id: "m77", stage: "32 强", date: "2026-06-30", kickoff: "2026-06-30T17:00:00Z", venue: "Dallas Stadium", home: "Ivory Coast", away: "Norway", homeScore: null, awayScore: null },
+      { id: "m78", stage: "32 强", date: "2026-06-30", kickoff: "2026-06-30T21:00:00Z", venue: "New York/New Jersey Stadium", home: "France", away: "Sweden", homeScore: null, awayScore: null },
+      { id: "m79", stage: "32 强", date: "2026-06-30", kickoff: "2026-07-01T01:00:00Z", venue: "Mexico City Stadium", home: "Mexico", away: "Ecuador", homeScore: null, awayScore: null },
+      { id: "m80", stage: "32 强", date: "2026-07-01", kickoff: "2026-07-01T16:00:00Z", venue: "Atlanta Stadium", home: "England", away: "DR Congo", homeScore: null, awayScore: null },
+      { id: "m81", stage: "32 强", date: "2026-07-01", kickoff: "2026-07-01T20:00:00Z", venue: "Seattle Stadium", home: "Belgium", away: "Senegal", homeScore: null, awayScore: null },
+      { id: "m82", stage: "32 强", date: "2026-07-01", kickoff: "2026-07-02T00:00:00Z", venue: "San Francisco Bay Stadium", home: "United States", away: "Bosnia and Herzegovina", homeScore: null, awayScore: null },
+      { id: "m83", stage: "32 强", date: "2026-07-02", kickoff: "2026-07-02T19:00:00Z", venue: "Los Angeles Stadium", home: "Spain", away: "Austria", homeScore: null, awayScore: null },
+      { id: "m84", stage: "32 强", date: "2026-07-02", kickoff: "2026-07-02T23:00:00Z", venue: "Toronto Stadium", home: "Portugal", away: "Croatia", homeScore: null, awayScore: null },
+      { id: "m85", stage: "32 强", date: "2026-07-02", kickoff: "2026-07-03T03:00:00Z", venue: "BC Place Vancouver", home: "Switzerland", away: "Algeria", homeScore: null, awayScore: null },
+      { id: "m86", stage: "32 强", date: "2026-07-03", kickoff: "2026-07-03T18:00:00Z", venue: "Dallas Stadium", home: "Australia", away: "Egypt", homeScore: null, awayScore: null },
+      { id: "m87", stage: "32 强", date: "2026-07-03", kickoff: "2026-07-03T22:00:00Z", venue: "Miami Stadium", home: "Argentina", away: "Cabo Verde", homeScore: null, awayScore: null },
+      { id: "m88", stage: "32 强", date: "2026-07-03", kickoff: "2026-07-04T01:30:00Z", venue: "Kansas City Stadium", home: "Colombia", away: "Ghana", homeScore: null, awayScore: null },
+      { id: "m89", stage: "16 强", date: "2026-07-04", kickoff: "2026-07-04T21:00:00Z", venue: "Philadelphia Stadium", home: "Winner Match 74", away: "Winner Match 77", homeScore: null, awayScore: null },
+      { id: "m90", stage: "16 强", date: "2026-07-04", kickoff: "2026-07-04T17:00:00Z", venue: "Houston Stadium", home: "Winner Match 73", away: "Winner Match 75", homeScore: null, awayScore: null },
+      { id: "m91", stage: "16 强", date: "2026-07-05", kickoff: "2026-07-05T20:00:00Z", venue: "New York/New Jersey Stadium", home: "Winner Match 76", away: "Winner Match 78", homeScore: null, awayScore: null },
+      { id: "m92", stage: "16 强", date: "2026-07-05", kickoff: "2026-07-06T00:00:00Z", venue: "Mexico City Stadium", home: "Winner Match 79", away: "Winner Match 80", homeScore: null, awayScore: null },
+      { id: "m93", stage: "16 强", date: "2026-07-06", kickoff: "2026-07-06T19:00:00Z", venue: "Dallas Stadium", home: "Winner Match 83", away: "Winner Match 84", homeScore: null, awayScore: null },
+      { id: "m94", stage: "16 强", date: "2026-07-06", kickoff: "2026-07-07T00:00:00Z", venue: "Seattle Stadium", home: "Winner Match 81", away: "Winner Match 82", homeScore: null, awayScore: null },
+      { id: "m95", stage: "16 强", date: "2026-07-07", kickoff: "2026-07-07T16:00:00Z", venue: "Atlanta Stadium", home: "Winner Match 86", away: "Winner Match 88", homeScore: null, awayScore: null },
+      { id: "m96", stage: "16 强", date: "2026-07-07", kickoff: "2026-07-07T20:00:00Z", venue: "BC Place Vancouver", home: "Winner Match 85", away: "Winner Match 87", homeScore: null, awayScore: null },
+      { id: "m97", stage: "1/4 决赛", date: "2026-07-09", kickoff: "2026-07-09T20:00:00Z", venue: "Boston Stadium", home: "Winner Match 89", away: "Winner Match 90", homeScore: null, awayScore: null },
+      { id: "m98", stage: "1/4 决赛", date: "2026-07-10", kickoff: "2026-07-10T19:00:00Z", venue: "Los Angeles Stadium", home: "Winner Match 93", away: "Winner Match 94", homeScore: null, awayScore: null },
+      { id: "m99", stage: "1/4 决赛", date: "2026-07-11", kickoff: "2026-07-11T21:00:00Z", venue: "Miami Stadium", home: "Winner Match 91", away: "Winner Match 92", homeScore: null, awayScore: null },
+      { id: "m100", stage: "1/4 决赛", date: "2026-07-11", kickoff: "2026-07-12T01:00:00Z", venue: "Kansas City Stadium", home: "Winner Match 95", away: "Winner Match 96", homeScore: null, awayScore: null },
+      { id: "m101", stage: "半决赛", date: "2026-07-14", kickoff: "2026-07-14T19:00:00Z", venue: "Dallas Stadium", home: "Winner Match 97", away: "Winner Match 98", homeScore: null, awayScore: null },
+      { id: "m102", stage: "半决赛", date: "2026-07-15", kickoff: "2026-07-15T19:00:00Z", venue: "Atlanta Stadium", home: "Winner Match 99", away: "Winner Match 100", homeScore: null, awayScore: null },
+      { id: "m103", stage: "三四名决赛", date: "2026-07-18", kickoff: "2026-07-18T21:00:00Z", venue: "Miami Stadium", home: "Loser Match 101", away: "Loser Match 102", homeScore: null, awayScore: null },
+      { id: "m104", stage: "决赛", date: "2026-07-19", kickoff: "2026-07-19T19:00:00Z", venue: "New York/New Jersey Stadium", home: "Winner Match 101", away: "Winner Match 102", homeScore: null, awayScore: null }
+    ];
+
+    const FLAG_BY_TEAM = {
+      "South Africa": "🇿🇦",
+      "Canada": "🇨🇦",
+      "Brazil": "🇧🇷",
+      "Japan": "🇯🇵",
+      "Germany": "🇩🇪",
+      "Paraguay": "🇵🇾",
+      "Netherlands": "🇳🇱",
+      "Morocco": "🇲🇦",
+      "Ivory Coast": "🇨🇮",
+      "Norway": "🇳🇴",
+      "France": "🇫🇷",
+      "Sweden": "🇸🇪",
+      "Mexico": "🇲🇽",
+      "Ecuador": "🇪🇨",
+      "England": "🏴",
+      "DR Congo": "🇨🇩",
+      "Belgium": "🇧🇪",
+      "Senegal": "🇸🇳",
+      "United States": "🇺🇸",
+      "Bosnia and Herzegovina": "🇧🇦",
+      "Spain": "🇪🇸",
+      "Austria": "🇦🇹",
+      "Portugal": "🇵🇹",
+      "Croatia": "🇭🇷",
+      "Switzerland": "🇨🇭",
+      "Algeria": "🇩🇿",
+      "Australia": "🇦🇺",
+      "Egypt": "🇪🇬",
+      "Argentina": "🇦🇷",
+      "Cabo Verde": "🇨🇻",
+      "Colombia": "🇨🇴",
+      "Ghana": "🇬🇭"
+    };
+
+    const defaultState = {
+      schemaVersion: 3,
+      rules: { exact: 5, outcome: 2, goalDiff: 1 },
+      settings: { resultsFeedUrl: "" },
+      players: [
+        { id: crypto.randomUUID(), name: "阿奇" },
+        { id: crypto.randomUUID(), name: "小赵" },
+        { id: crypto.randomUUID(), name: "Mina" }
+      ],
+      matches: structuredClone(KNOCKOUT_MATCHES),
+      predictions: {}
+    };
+
+    let state = loadState();
+    let activeView = "predictions";
+    let selectedPlayerId = state.players[0]?.id || "";
+
+    const el = {
+      tabs: document.querySelectorAll(".tab"),
+      viewTitle: document.getElementById("viewTitle"),
+      activePlayer: document.getElementById("activePlayer"),
+      predictionsView: document.getElementById("predictionsView"),
+      resultsView: document.getElementById("resultsView"),
+      matchesView: document.getElementById("matchesView"),
+      rulesView: document.getElementById("rulesView"),
+      leaderboard: document.getElementById("leaderboard"),
+      playerName: document.getElementById("playerName"),
+      addPlayerBtn: document.getElementById("addPlayerBtn"),
+      playerList: document.getElementById("playerList"),
+      shareBtn: document.getElementById("shareBtn"),
+      syncResultsBtn: document.getElementById("syncResultsBtn"),
+      exportBtn: document.getElementById("exportBtn"),
+      importBtn: document.getElementById("importBtn"),
+      importFile: document.getElementById("importFile"),
+      resetBtn: document.getElementById("resetBtn"),
+      toast: document.getElementById("toast"),
+      statPlayers: document.getElementById("statPlayers"),
+      statMatches: document.getElementById("statMatches"),
+      statDone: document.getElementById("statDone"),
+      statTop: document.getElementById("statTop")
+    };
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return structuredClone(defaultState);
+      try {
+        const parsed = JSON.parse(saved);
+        const migrated = { ...structuredClone(defaultState), ...parsed };
+        migrated.settings = { ...defaultState.settings, ...(parsed.settings || {}) };
+        if (parsed.schemaVersion !== 3) {
+          migrated.schemaVersion = 3;
+          migrated.matches = structuredClone(KNOCKOUT_MATCHES);
+          migrated.predictions = {};
+        }
+        return migrated;
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toast(message) {
+      el.toast.textContent = message;
+      el.toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => el.toast.classList.remove("show"), 1700);
+    }
+
+    function predictionKey(playerId, matchId) {
+      return `${playerId}:${matchId}`;
+    }
+
+    function getPrediction(playerId, matchId) {
+      return state.predictions[predictionKey(playerId, matchId)] || { home: null, away: null };
+    }
+
+    function setPrediction(playerId, matchId, side, value) {
+      const key = predictionKey(playerId, matchId);
+      const next = { ...getPrediction(playerId, matchId), [side]: toScore(value) };
+      state.predictions[key] = next;
+      saveState();
+      renderLivePanels();
+    }
+
+    function toScore(value) {
+      if (value === "" || value === null || Number.isNaN(Number(value))) return null;
+      return Math.max(0, Number(value));
+    }
+
+    function outcome(home, away) {
+      if (home === away) return "D";
+      return home > away ? "H" : "A";
+    }
+
+    function matchSettled(match) {
+      return match.homeScore !== null && match.awayScore !== null;
+    }
+
+    function matchLocked(match) {
+      return Boolean(match.kickoff) && Date.now() >= Date.parse(match.kickoff);
+    }
+
+    function matchStatus(match) {
+      if (matchSettled(match)) return `<span class="tag done">已结算</span>`;
+      if (matchLocked(match)) return `<span class="tag locked">已锁盘</span>`;
+      return `<span class="tag">可预测</span>`;
+    }
+
+    function updateDerivedMatches() {
+      const templateById = Object.fromEntries(KNOCKOUT_MATCHES.map(match => [match.id, match]));
+      const matchById = Object.fromEntries(state.matches.map(match => [match.id, match]));
+      state.matches.forEach(match => {
+        const template = templateById[match.id];
+        if (!template) return;
+        match.home = resolveTeamName(template.home, matchById);
+        match.away = resolveTeamName(template.away, matchById);
+      });
+    }
+
+    function resolveTeamName(name, matchById) {
+      const dependency = /^(Winner|Loser) Match (\d+)$/.exec(name);
+      if (!dependency) return name;
+      const [, kind, number] = dependency;
+      const match = matchById[`m${number}`];
+      if (!match || !matchSettled(match) || match.homeScore === match.awayScore) return name;
+      const homeWon = match.homeScore > match.awayScore;
+      if (kind === "Winner") return homeWon ? match.home : match.away;
+      return homeWon ? match.away : match.home;
+    }
+
+    function scorePrediction(prediction, match) {
+      if (!matchSettled(match) || prediction.home === null || prediction.away === null) return 0;
+      if (prediction.home === match.homeScore && prediction.away === match.awayScore) return state.rules.exact;
+
+      let points = 0;
+      if (outcome(prediction.home, prediction.away) === outcome(match.homeScore, match.awayScore)) {
+        points += state.rules.outcome;
+      }
+      if ((prediction.home - prediction.away) === (match.homeScore - match.awayScore)) {
+        points += state.rules.goalDiff;
+      }
+      return points;
+    }
+
+    function playerStats(player) {
+      const rows = state.matches.map(match => {
+        const prediction = getPrediction(player.id, match.id);
+        return { match, prediction, points: scorePrediction(prediction, match) };
+      });
+      return {
+        id: player.id,
+        name: player.name,
+        points: rows.reduce((sum, row) => sum + row.points, 0),
+        exact: rows.filter(row => matchSettled(row.match) && row.prediction.home === row.match.homeScore && row.prediction.away === row.match.awayScore).length,
+        predicted: rows.filter(row => row.prediction.home !== null && row.prediction.away !== null).length
+      };
+    }
+
+    function leaderboard() {
+      return state.players.map(playerStats).sort((a, b) => {
+        if (b.points !== a.points) return b.points - a.points;
+        if (b.exact !== a.exact) return b.exact - a.exact;
+        return a.name.localeCompare(b.name, "zh-Hans-CN");
+      });
+    }
+
+    function renderAll() {
+      updateDerivedMatches();
+      if (!state.players.some(player => player.id === selectedPlayerId)) {
+        selectedPlayerId = state.players[0]?.id || "";
+      }
+      renderLivePanels();
+      renderPlayerSelect();
+      renderPlayers();
+      renderViews();
+    }
+
+    function renderLivePanels() {
+      renderStats();
+      renderLeaderboard();
+    }
+
+    function renderStats() {
+      const board = leaderboard();
+      el.statPlayers.textContent = state.players.length;
+      el.statMatches.textContent = state.matches.length;
+      el.statDone.textContent = state.matches.filter(matchSettled).length;
+      el.statTop.textContent = board[0]?.points || 0;
+    }
+
+    function renderPlayerSelect() {
+      el.activePlayer.innerHTML = state.players.map(player => `<option value="${player.id}">${escapeHtml(player.name)}</option>`).join("");
+      el.activePlayer.value = selectedPlayerId;
+      el.activePlayer.disabled = activeView !== "predictions" || state.players.length === 0;
+    }
+
+    function renderPlayers() {
+      el.playerList.innerHTML = state.players.map(player => `
+        <span class="pill">
+          <input value="${escapeHtml(player.name)}" data-player-name="${player.id}" aria-label="修改玩家名字">
+          <button title="移除 ${escapeHtml(player.name)}" data-remove-player="${player.id}">×</button>
+        </span>
+      `).join("") || `<p class="note">先添加至少一位朋友。</p>`;
+    }
+
+    function renderLeaderboard() {
+      const rows = leaderboard();
+      el.leaderboard.innerHTML = rows.map((row, index) => `
+        <div class="rank-card">
+          <div class="rank">${index + 1}</div>
+          <div>
+            <strong>${escapeHtml(row.name)}</strong>
+            <small>${row.predicted}/${state.matches.length} 场已预测 · ${row.exact} 个精确比分</small>
+          </div>
+          <div class="points">${row.points}</div>
+        </div>
+      `).join("") || `<p class="note">添加朋友后，这里会出现排名。</p>`;
+    }
+
+    function renderViews() {
+      const titles = { predictions: "填预测", results: "录赛果", matches: "赛程", rules: "规则" };
+      el.viewTitle.textContent = titles[activeView];
+      el.predictionsView.classList.toggle("hidden", activeView !== "predictions");
+      el.resultsView.classList.toggle("hidden", activeView !== "results");
+      el.matchesView.classList.toggle("hidden", activeView !== "matches");
+      el.rulesView.classList.toggle("hidden", activeView !== "rules");
+      renderPredictions();
+      renderResults();
+      renderMatches();
+      renderRules();
+    }
+
+    function renderPredictions() {
+      if (!selectedPlayerId) {
+        el.predictionsView.innerHTML = `<p class="note">添加玩家后就能开始填预测。</p>`;
+        return;
+      }
+      el.predictionsView.innerHTML = table([
+        "开赛", "比赛", "状态", "我的预测", "赛果", "得分"
+      ], state.matches.map(match => {
+        const prediction = getPrediction(selectedPlayerId, match.id);
+        const points = scorePrediction(prediction, match);
+        return `
+          <tr>
+            <td>${formatKickoff(match)}</td>
+            <td>${matchTitle(match)}<br><span class="note">${escapeHtml(match.venue || "")}</span></td>
+            <td>${matchStatus(match)}</td>
+            <td>${scoreInputs("prediction", selectedPlayerId, match.id, prediction.home, prediction.away, matchLocked(match))}</td>
+            <td>${matchSettled(match) ? `${match.homeScore} - ${match.awayScore}` : "未开赛"}</td>
+            <td><strong>${points}</strong></td>
+          </tr>
+        `;
+      }));
+    }
+
+    function renderResults() {
+      el.resultsView.innerHTML = `
+        <div class="sync-panel">
+          <label>赛果 JSON 源 URL<input id="resultsFeedUrl" placeholder="https://example.com/world-cup-results.json" value="${escapeHtml(state.settings.resultsFeedUrl || "")}"></label>
+          <button id="syncResultsInlineBtn">同步赛果</button>
+        </div>
+        ${table([
+          "开赛", "比赛", "真实比分", "状态"
+        ], state.matches.map(match => `
+          <tr>
+            <td>${formatKickoff(match)}</td>
+            <td>${matchTitle(match)}<br><span class="note">${escapeHtml(match.venue || "")}</span></td>
+            <td>${scoreInputs("result", "", match.id, match.homeScore, match.awayScore, false)}</td>
+            <td>${matchStatus(match)}</td>
+          </tr>
+        `))}
+      `;
+    }
+
+    function renderMatches() {
+      el.matchesView.innerHTML = `
+        <div class="form-row">
+          <label>日期<input id="matchDate" type="date"></label>
+          <label>开赛时间<input id="matchKickoff" type="datetime-local"></label>
+          <label>阶段<input id="matchStage" placeholder="小组赛 / 1/8 决赛"></label>
+          <label>主队<input id="matchHome" placeholder="球队 A"></label>
+          <label>客队<input id="matchAway" placeholder="球队 B"></label>
+          <button id="addMatchBtn">添加比赛</button>
+        </div>
+        ${table(["开赛", "阶段", "比赛", "操作"], state.matches.map(match => `
+          <tr>
+            <td>${formatKickoff(match)}</td>
+            <td><span class="tag">${escapeHtml(match.stage)}</span></td>
+            <td>${matchTitle(match)}<br><span class="note">${escapeHtml(match.venue || "")}</span></td>
+            <td><button class="danger icon" title="删除比赛" data-remove-match="${match.id}">×</button></td>
+          </tr>
+        `))}
+      `;
+    }
+
+    function renderRules() {
+      el.rulesView.innerHTML = `
+        <div class="settings">
+          <label>精确比分<input type="number" min="0" id="ruleExact" value="${state.rules.exact}"></label>
+          <label>胜平负<input type="number" min="0" id="ruleOutcome" value="${state.rules.outcome}"></label>
+          <label>净胜球<input type="number" min="0" id="ruleGoalDiff" value="${state.rules.goalDiff}"></label>
+        </div>
+        <p class="note">精确比分命中时只给精确比分分数；否则按胜平负和净胜球分别加分。每场比赛到开赛时间后自动锁盘，不能再改预测。赛果同步源需要返回 JSON：{"results":[{"id":"m73","homeScore":1,"awayScore":0}]}。</p>
+      `;
+    }
+
+    function scoreInputs(type, playerId, matchId, home, away, disabled) {
+      const disabledAttr = disabled ? `disabled title="比赛已开始，预测锁定"` : "";
+      return `
+        <div class="score-inputs">
+          <input type="number" min="0" inputmode="numeric" value="${home ?? ""}" data-score-type="${type}" data-player="${playerId}" data-match="${matchId}" data-side="home" ${disabledAttr}>
+          <span class="dash">-</span>
+          <input type="number" min="0" inputmode="numeric" value="${away ?? ""}" data-score-type="${type}" data-player="${playerId}" data-match="${matchId}" data-side="away" ${disabledAttr}>
+        </div>
+      `;
+    }
+
+    function matchTitle(match) {
+      return `${teamDisplay(match.home)} <span class="dash">vs</span> ${teamDisplay(match.away)}`;
+    }
+
+    function teamDisplay(name) {
+      const flag = FLAG_BY_TEAM[name];
+      if (!flag) return `<strong>${escapeHtml(name)}</strong>`;
+      return `<span class="team"><span class="flag" aria-hidden="true">${flag}</span><strong>${escapeHtml(name)}</strong></span>`;
+    }
+
+    function table(headings, rows) {
+      return `
+        <div class="table-wrap">
+          <table>
+            <thead><tr>${headings.map(heading => `<th>${heading}</th>`).join("")}</tr></thead>
+            <tbody>${rows.join("") || `<tr><td colspan="${headings.length}">暂无数据</td></tr>`}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function formatDate(date) {
+      if (!date) return "未定";
+      return new Intl.DateTimeFormat("zh-CN", { month: "2-digit", day: "2-digit" }).format(new Date(`${date}T12:00:00`));
+    }
+
+    function formatKickoff(match) {
+      if (!match.kickoff) return formatDate(match.date);
+      return new Intl.DateTimeFormat("zh-CN", {
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).format(new Date(match.kickoff));
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#039;"
+      }[char]));
+    }
+
+    document.addEventListener("input", event => {
+      const target = event.target;
+      if (target.matches("[data-score-type='prediction']")) {
+        const match = state.matches.find(item => item.id === target.dataset.match);
+        if (match && matchLocked(match)) {
+          target.value = getPrediction(target.dataset.player, target.dataset.match)[target.dataset.side] ?? "";
+          toast("这场已经开赛，预测已锁定");
+          return;
+        }
+        setPrediction(target.dataset.player, target.dataset.match, target.dataset.side, target.value);
+      }
+      if (target.matches("[data-score-type='result']")) {
+        const match = state.matches.find(item => item.id === target.dataset.match);
+        if (!match) return;
+        match[target.dataset.side === "home" ? "homeScore" : "awayScore"] = toScore(target.value);
+        updateDerivedMatches();
+        saveState();
+        if (matchSettled(match)) renderAll();
+        else renderLivePanels();
+      }
+      if (target.matches("#ruleExact, #ruleOutcome, #ruleGoalDiff")) {
+        state.rules = {
+          exact: toScore(document.getElementById("ruleExact").value) ?? 0,
+          outcome: toScore(document.getElementById("ruleOutcome").value) ?? 0,
+          goalDiff: toScore(document.getElementById("ruleGoalDiff").value) ?? 0
+        };
+        saveState();
+        renderAll();
+      }
+      if (target.matches("#resultsFeedUrl")) {
+        state.settings.resultsFeedUrl = target.value.trim();
+        saveState();
+      }
+      if (target.matches("[data-player-name]")) {
+        const player = state.players.find(item => item.id === target.dataset.playerName);
+        if (!player) return;
+        player.name = target.value.trim() || "未命名";
+        saveState();
+        renderLivePanels();
+        renderPlayerSelect();
+      }
+    });
+
+    document.addEventListener("click", event => {
+      const tab = event.target.closest(".tab");
+      if (tab) {
+        activeView = tab.dataset.view;
+        el.tabs.forEach(item => item.classList.toggle("active", item.dataset.view === activeView));
+        renderAll();
+      }
+
+      const removePlayer = event.target.closest("[data-remove-player]");
+      if (removePlayer) {
+        state.players = state.players.filter(player => player.id !== removePlayer.dataset.removePlayer);
+        Object.keys(state.predictions).forEach(key => {
+          if (key.startsWith(`${removePlayer.dataset.removePlayer}:`)) delete state.predictions[key];
+        });
+        saveState();
+        renderAll();
+      }
+
+      const removeMatch = event.target.closest("[data-remove-match]");
+      if (removeMatch) {
+        state.matches = state.matches.filter(match => match.id !== removeMatch.dataset.removeMatch);
+        Object.keys(state.predictions).forEach(key => {
+          if (key.endsWith(`:${removeMatch.dataset.removeMatch}`)) delete state.predictions[key];
+        });
+        saveState();
+        renderAll();
+      }
+
+      if (event.target.id === "addMatchBtn") {
+        const date = document.getElementById("matchDate").value;
+        const kickoffLocal = document.getElementById("matchKickoff").value;
+        const stage = document.getElementById("matchStage").value.trim();
+        const home = document.getElementById("matchHome").value.trim();
+        const away = document.getElementById("matchAway").value.trim();
+        if (!stage || !home || !away) {
+          toast("请填完整比赛信息");
+          return;
+        }
+        state.matches.push({ id: crypto.randomUUID(), stage, date, kickoff: kickoffLocal ? new Date(kickoffLocal).toISOString() : "", venue: "", home, away, homeScore: null, awayScore: null });
+        saveState();
+        renderAll();
+        toast("比赛已添加");
+      }
+
+      if (event.target.id === "syncResultsInlineBtn") {
+        syncResults();
+      }
+    });
+
+    el.activePlayer.addEventListener("change", event => {
+      selectedPlayerId = event.target.value;
+      renderAll();
+    });
+
+    el.addPlayerBtn.addEventListener("click", () => {
+      const name = el.playerName.value.trim();
+      if (!name) return toast("先输入名字");
+      state.players.push({ id: crypto.randomUUID(), name });
+      selectedPlayerId = state.players.at(-1).id;
+      el.playerName.value = "";
+      saveState();
+      renderAll();
+    });
+
+    el.playerName.addEventListener("keydown", event => {
+      if (event.key === "Enter") el.addPlayerBtn.click();
+    });
+
+    el.shareBtn.addEventListener("click", async () => {
+      const shareText = `${location.href}\n\n如果朋友不在同一台电脑上，直接发这个 file:// 链接通常打不开；请把 index.html 发给他们，或部署到 GitHub Pages/Netlify 后分享 HTTPS 链接。`;
+      try {
+        await navigator.clipboard.writeText(shareText);
+        toast("已复制分享说明");
+      } catch {
+        toast("当前浏览器不允许复制");
+      }
+    });
+
+    el.syncResultsBtn.addEventListener("click", () => syncResults());
+
+    async function syncResults() {
+      const url = state.settings.resultsFeedUrl;
+      if (!url) {
+        toast("先在“录赛果”里填写赛果 JSON 源 URL");
+        activeView = "results";
+        el.tabs.forEach(item => item.classList.toggle("active", item.dataset.view === activeView));
+        renderAll();
+        return;
+      }
+      try {
+        const response = await fetch(url, { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const payload = await response.json();
+        const results = Array.isArray(payload) ? payload : payload.results;
+        if (!Array.isArray(results)) throw new Error("missing results");
+        let updated = 0;
+        results.forEach(result => {
+          const match = state.matches.find(item => item.id === result.id || (item.home === result.home && item.away === result.away));
+          if (!match) return;
+          if (result.homeScore === null || result.awayScore === null || result.homeScore === undefined || result.awayScore === undefined) return;
+          match.homeScore = toScore(result.homeScore);
+          match.awayScore = toScore(result.awayScore);
+          updated += 1;
+        });
+        updateDerivedMatches();
+        saveState();
+        renderAll();
+        toast(updated ? `已同步 ${updated} 场赛果` : "没有可更新的赛果");
+      } catch {
+        toast("同步失败：源需要是可公开 fetch 的 JSON");
+      }
+    }
+
+    el.exportBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `world-cup-predictions-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    el.importBtn.addEventListener("click", () => el.importFile.click());
+    el.importFile.addEventListener("change", async event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const imported = JSON.parse(await file.text());
+        if (!Array.isArray(imported.players) || !Array.isArray(imported.matches)) throw new Error("bad file");
+        state = { ...structuredClone(defaultState), ...imported };
+        selectedPlayerId = state.players[0]?.id || "";
+        saveState();
+        renderAll();
+        toast("导入成功");
+      } catch {
+        toast("导入失败，文件格式不对");
+      } finally {
+        event.target.value = "";
+      }
+    });
+
+    el.resetBtn.addEventListener("click", () => {
+      if (!confirm("确定要清空当前预测并恢复示例吗？")) return;
+      state = structuredClone(defaultState);
+      selectedPlayerId = state.players[0]?.id || "";
+      saveState();
+      renderAll();
+      toast("已重置");
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
